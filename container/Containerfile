@@ -1,5 +1,5 @@
 # Build stage - native compilation per platform
-FROM rust:1.99.1-alpine3.23  AS builder
+FROM rust:1.100.1-alpine3.23  AS builder
 
 # Install build dependencies
 # hadolint ignore=DL3018
@@ -23,7 +23,7 @@ COPY src ./src
 RUN cargo build --release
 
 # Runtime stage
-FROM alpine:3.24
+FROM alpine:3.25
 
 # Install CA certificates for HTTPS requests
 # hadolint ignore=DL3018

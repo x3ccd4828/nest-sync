@@ -12,7 +12,6 @@ chrono = { version = "0.4", features = ["serde"] }
 chrono-tz = "0.10"
 clap = { version = "4", features = ["derive"] }
 dotenvy = "0.15"
-filetime = "0.2"
 iso8601-duration = "0.2"
 prost = "0.14"
 quick-xml = { version = "0.42", features = ["serialize"] }

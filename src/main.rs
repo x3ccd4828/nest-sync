@@ -14,7 +14,6 @@ use anyhow::{Context, Result};
 use chrono::{DateTime, Utc};
 use chrono_tz::America::Vancouver;
 use clap::Parser;
-use filetime::FileTime;
 use google_auth::GoogleConnection;
 use nest_api::NestDevice;
 use tokio::{sync::Semaphore, task::JoinSet, time};
@@ -224,10 +223,14 @@ async fn check_and_download_events(
                 file.write_all(&video_data)
                     .context("Failed to write video data")?;
 
-                let event_local_time = event_clone.start_time.with_timezone(&Vancouver);
-                let timestamp = event_local_time.timestamp();
-                let filetime = FileTime::from_unix_time(timestamp, 0);
-                filetime::set_file_times(&filepath_clone, filetime, filetime)
+                let event_time: SystemTime =
+                    DateTime::from_timestamp(event_clone.start_time.timestamp(), 0)
+                        .context("Invalid event timestamp")?
+                        .into();
+                let file_times = fs::FileTimes::new()
+                    .set_accessed(event_time)
+                    .set_modified(event_time);
+                file.set_times(file_times)
                     .context("Failed to set file times")?;
 
                 Ok::<(), anyhow::Error>(())
